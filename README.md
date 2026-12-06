@@ -1,22 +1,34 @@
-<<<<<<< HEAD
-# ShutterShare - Photography Collaboration Platform
-=======
-# ShutterShare - Photography Collaboration Platform (Version update ongoing)
->>>>>>> fb3888ab4b86b365a7df35ac3b1e0e5cd59f1323
+# ShutterShare
 
-ShutterShare is a frontend UI prototype for photography collaboration, built with React 19, Vite, JSX, and MUI.
+A photography collaboration frontend built with React, Vite, JSX, MUI, and Bootstrap Icons.
 
-## Pages
+> **Version update and maintenance ongoing.** This project is currently a UI preview. Authentication, uploads, bookings, and other backend actions are disabled.
 
-- Home page with photography platform information.
-- Login and signup form previews.
-- Client dashboard for photographer search, contacts, and image selection layouts.
-- Photographer dashboard for profile, portfolio, and client album layouts.
+## Features
 
-There is no backend or authentication. Account forms and data actions are disabled; dashboards are open for UI preview. No account, image, booking, or notification data is persisted or shared.
+- Responsive home page with a photographic hero, About section, and feature cards.
+- Client and photographer dashboard previews.
+- Login and signup interface previews.
+- Shared styles with customizable colors, typography, and spacing.
 
-## Development
+## Installation
 
-See [frontend setup and styling instructions](project/README.md).
+Requires Node.js 20.19+ or 22.12+ and npm.
 
-From `project/`, run `npm ci`, then `npm run dev`. No environment variables are needed. Use `npm test` for tests and `npm run build` to generate `dist/`.
+```sh
+git clone https://github.com/kavinda99r/ShutterShare-Photography-Collaboration-Platform.git
+cd ShutterShare-Photography-Collaboration-Platform/project
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. No backend or environment configuration is required.
+
+## Commands
+
+Run inside `project/`:
+
+- `npm run dev` — Start development server.
+- `npm run build` — Build for production.
+- `npm run preview` — Preview the production build.
+- `npm test` — Run UI tests.
