@@ -39,6 +39,17 @@ test.each(['/login', '/signup'])('disables account actions on %s', path => {
   expect(screen.getByRole('link', { name: 'Preview client dashboard' })).toHaveAttribute('href', '/client-dashboard');
 });
 
+test.each([
+  ['/login', 'Create an account', '/signup', 'Create your account.'],
+  ['/signup', 'Log in', '/login', 'Welcome back.'],
+])('switches account pages from %s', (path, link, destination, heading) => {
+  window.history.replaceState({}, '', path);
+  render(<App />);
+  fireEvent.click(screen.getByRole('link', { name: link }));
+  expect(window.location.pathname).toBe(destination);
+  expect(screen.getByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+});
+
 test('keeps dashboard notification popovers available for preview', () => {
   window.history.replaceState({}, '', '/client-dashboard');
   render(<App />);

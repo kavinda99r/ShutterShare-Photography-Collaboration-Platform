@@ -32,3 +32,5 @@ Run inside `project/`:
 - `npm run build` — Build for production.
 - `npm run preview` — Preview the production build.
 - `npm test` — Run UI tests.
+
+Hero photograph: [Vladimir Wang on Unsplash](https://unsplash.com/photos/silhouette-of-a-person-photographing-a-vast-mountainous-landscape-J6lLHzZm-_8).
