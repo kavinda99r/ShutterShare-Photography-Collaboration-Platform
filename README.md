@@ -1,48 +1,18 @@
-# ShutterShare - Photography Collaboration Platform ✅
+# ShutterShare - Photography Collaboration Platform
 
-ShutterShare is a web-based platform designed to simplify collaboration between photographers and clients, streamlining the album creation process. The application enables photographers and clients to connect, share images, and curate albums efficiently, ensuring a seamless and intuitive experience for both parties.
+ShutterShare is a frontend UI prototype for photography collaboration, built with React 19, Vite, JSX, and MUI.
 
-<h3>Key Features ✨</h3>
+## Pages
 
-- User Login
-- Customizable Profiles
-- Photographer Search
-- Real-Time Availability
-- Direct Communication
-- Image Selection and Sharing
+- Home page with photography platform information.
+- Login and signup form previews.
+- Client dashboard for photographer search, contacts, and image selection layouts.
+- Photographer dashboard for profile, portfolio, and client album layouts.
 
+There is no backend or authentication. Account forms and data actions are disabled; dashboards are open for UI preview. No account, image, booking, or notification data is persisted or shared.
 
-<h3>How it Works 💡</h3>
+## Development
 
-- Sign Up/Login:
-Both clients and photographers create an account and log in to access their dashboard.
+See [frontend setup and styling instructions](project/README.md).
 
-- Profile Customization:
-Users can customize their profiles to reflect their skills (photographers) or preferences (clients).
-
-- Search & Contact:
-Clients can browse photographer profiles based on their needs and contact photographers directly through the platform.
-
-- Image Review & Selection:
-Photographers upload their images for clients to review. Clients can choose their favorite images and send their selections back to the photographer.
-
-
-<h3>Tech Stack 🛠️</h3>
-
-- Frontend: React.js and MUI
-- Backend: Firebase
-- Database: Firestore
-- Authentication: Firebase Authentication
-
-<h3>Future Enhancements 🚀</h3>
-
-- Direct Messaging Function
-- Machine Learning Integrated Photo Selection
-- Review and Rating System
-
-
-<h2> </h2>
-
-<h3>Happy Coding! 🎉</h3>
-
----
+From `project/`, run `npm ci`, then `npm run dev`. No environment variables are needed. Use `npm test` for tests and `npm run build` to generate `dist/`.

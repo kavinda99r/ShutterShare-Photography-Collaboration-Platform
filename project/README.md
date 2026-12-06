@@ -1,70 +1,46 @@
-# Getting Started with Create React App
+# ShutterShare frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+React 19, Vite, JavaScript/JSX, and MUI. This is a frontend UI preview without a backend or authentication.
 
-## Available Scripts
+## Setup
 
-In the project directory, you can run:
+Use Node.js 20.19+ or 22.12+ (a current LTS release is recommended).
 
-### `npm start`
+1. Run `npm ci` from this directory.
+2. Run `npm run dev` and open http://localhost:5173.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+No environment configuration is required. Login and signup forms are display-only. Both dashboards are available directly at `/client-dashboard` and `/photographer-dashboard`, with preview links on the account pages. Account changes, file uploads, bookings, image sharing, and notification updates are disabled. No user data is stored or sent anywhere. Navigation, dialogs, and other presentation interactions remain available.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Commands
 
-### `npm test`
+- `npm run dev` or `npm start`: Vite development server with Fast Refresh.
+- `npm run build`: production bundle in `dist/`.
+- `npm run preview`: local production preview.
+- `npm test`: run Vitest and React Testing Library tests once.
+- `npm run test:watch`: test watch mode.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Deployment and migration notes
 
-### `npm run build`
+Deploy `dist/` to your static host. Configure route rewrites to `index.html` for direct links such as /login and /client-dashboard. Vite preview is only for local checks.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+For subpath hosting, set Vite's base and BrowserRouter's basename to the same path. Components use .jsx; ordinary JavaScript modules use .js. The HTML entry is at the project root; static assets stay in public/.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Source structure and styling
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```text
+src/
+  components/       Shared components: About.jsx, Navbar.jsx, etc.
+  Pages/            Route pages and dashboards
+  Assets/           Images imported by the app
+  App.jsx           Routes
+  main.jsx          Entry point and the single CSS import
+  styles.css        All custom styles
+```
 
-### `npm run eject`
+Add shared components directly to `components/` as `.jsx` files. No component subfolders or separate component stylesheets are needed.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Edit `:root` at the top of `styles.css` to customize colors, spacing, font, and navigation height. The remaining rules are grouped into base layout, home sections, shared forms and dashboards, authentication, and albums. Reuse existing descriptive classes such as `panel`, `heading-spaced`, `image-square`, and `nav-button` before adding new rules to the relevant section.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Custom styles use ordinary CSS classes, including conditional classes for availability and gallery spacing. MUI still provides its built-in component styles; `body` prefixes on custom rules let them override MUI defaults without `!important` or inline `sx` objects.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+The home page uses the project logo and a light theme with its exact blue (`#527cd9`). Edit the `--home-*` variables at the top of `styles.css` to customize the palette, Inter typography, and header height. Its hero uses a full-width photograph under a black overlay, with left-aligned content. It fills the available viewport height and grows naturally on smaller screens. About, Features, and the footer follow in that order. Styles are grouped under `HOME`, followed by responsive breakpoints. Bootstrap Icons are installed locally and imported once in `main.jsx`; use decorative icons with `aria-hidden="true"` and give icon-only buttons accessible labels.

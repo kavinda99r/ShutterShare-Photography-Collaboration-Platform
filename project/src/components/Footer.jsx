@@ -1,0 +1,18 @@
+import { Link } from 'react-router-dom';
+import logo from '../Assets/Logo2.png';
+
+export default function Footer({ expanded = false }) {
+  if (!expanded) return <footer className="footer"><p>&copy; {new Date().getFullYear()} ShutterShare. Made for creative collaboration.</p></footer>;
+  return (
+    <footer className="home-footer">
+      <div className="home-shell">
+        <div className="home-footer-top">
+          <div className="home-footer-brand"><Link to="/" className="home-brand" aria-label="ShutterShare home"><img src={logo} alt="" width="54" height="54" /><span>ShutterShare</span></Link><p>A considered space for photography, shared perspectives, and the people behind every image.</p></div>
+          <div className="home-footer-statement"><span className="home-eyebrow">Designed for creative collaboration</span><p>Different perspectives.<br /><span>One shared vision.</span></p></div>
+        </div>
+        <div className="home-footer-values" aria-label="Our focus"><span><i className="bi bi-camera" aria-hidden="true" /> Photography</span><span><i className="bi bi-people" aria-hidden="true" /> Collaboration</span><span><i className="bi bi-intersect" aria-hidden="true" /> Perspective</span></div>
+        <div className="home-footer-bottom"><span>&copy; {new Date().getFullYear()} ShutterShare. All rights reserved.</span></div>
+      </div>
+    </footer>
+  );
+}
