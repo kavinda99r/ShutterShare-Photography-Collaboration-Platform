@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 # ShutterShare - Photography Collaboration Platform
+=======
+# ShutterShare - Photography Collaboration Platform (Version update ongoing)
+>>>>>>> fb3888ab4b86b365a7df35ac3b1e0e5cd59f1323
 
 ShutterShare is a frontend UI prototype for photography collaboration, built with React 19, Vite, JSX, and MUI.
 
