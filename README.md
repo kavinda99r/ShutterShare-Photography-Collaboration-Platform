@@ -33,4 +33,6 @@ Run inside `project/`:
 - `npm run preview` — Preview the production build.
 - `npm test` — Run UI tests.
 
-Hero photograph: [Vladimir Wang on Unsplash](https://unsplash.com/photos/silhouette-of-a-person-photographing-a-vast-mountainous-landscape-J6lLHzZm-_8).
+Account-page photograph: [Vladimir Wang on Unsplash](https://unsplash.com/photos/silhouette-of-a-person-photographing-a-vast-mountainous-landscape-J6lLHzZm-_8).
+
+Hero photograph: [Vignesh chandran on Unsplash](https://unsplash.com/photos/a-camera-in-the-dark-with-a-black-background-0lvKUNlJteE).

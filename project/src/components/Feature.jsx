@@ -1,8 +1,8 @@
 const features = [
-  { icon: 'bi-person-bounding-box', title: 'Profiles with perspective', text: 'Explore a profile layout that puts a photographer’s approach, details, and availability in context.' },
-  { icon: 'bi-images', title: 'Work that speaks for itself', text: 'A portfolio experience designed to keep photography at the center, with space for the work to breathe.' },
-  { icon: 'bi-heart', title: 'A clearer path to favorites', text: 'Preview a collection and selection layout that considers the details of a client’s review process.' },
-  { icon: 'bi-layout-split', title: 'A workspace for each role', text: 'Move between dedicated client and photographer views to see the creative journey from both sides.' },
+  { icon: 'bi-person-bounding-box', title: 'Photographer profiles', text: 'Explore a profile layout that puts a photographer’s approach, details, and availability in context.' },
+  { icon: 'bi-images', title: 'Portfolio showcase', text: 'A portfolio experience designed to keep photography at the center, with space for the work to breathe.' },
+  { icon: 'bi-heart', title: 'Photo selection', text: 'Preview a collection and selection layout that considers the details of a client’s review process.' },
+  { icon: 'bi-layout-split', title: 'Dedicated workspaces', text: 'Move between dedicated client and photographer views to see the creative journey from both sides.' },
 ];
 
 export default function Feature() {
