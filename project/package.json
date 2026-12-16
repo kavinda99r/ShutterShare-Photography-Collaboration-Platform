@@ -3,14 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "@emotion/react": "^11.13.0",
-    "@emotion/styled": "^11.13.0",
-    "@mui/icons-material": "^5.18.0",
-    "@mui/material": "^5.18.0",
     "bootstrap-icons": "^1.13.2",
+    "firebase": "^13.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^6.22.3"
+    "react-router-dom": "^7.18.7"
   },
   "scripts": {
     "dev": "vite",
@@ -21,16 +18,18 @@
     "test:watch": "vitest"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.0.1",
+    "tailwindcss": "^4.3.5",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
   "type": "module",
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": ">=22.12.0"
   }
 }

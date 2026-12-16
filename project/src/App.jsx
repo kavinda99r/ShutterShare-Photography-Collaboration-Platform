@@ -4,16 +4,24 @@ import ClientDashboard from './Pages/ClientDashboard';
 import PhotographerDashboard from './Pages/PhotographerDashboard';
 import Signup from './Pages/SignUp';
 import Login from './Pages/Login';
+import ForgotPassword from './Pages/ForgotPassword';
+import Profile from './Pages/Profile';
+import { AuthProvider, GuestRoute, ProtectedRoute } from './auth/AuthContext';
 function App() {
   return <>
       <Router>
+        <AuthProvider>
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/client-dashboard" element={<ClientDashboard />} />
-            <Route path="/photographer-dashboard" element={<PhotographerDashboard />} />
+            <Route path="/" element={<GuestRoute><Home /></GuestRoute>} />
+            <Route path="/signup" element={<GuestRoute><Signup /></GuestRoute>} />
+            <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
+            <Route path="/forgot-password" element={<GuestRoute><ForgotPassword /></GuestRoute>} />
+            <Route path="/client-dashboard" element={<ProtectedRoute role="client"><ClientDashboard /></ProtectedRoute>} />
+            <Route path="/photographer-dashboard" element={<ProtectedRoute role="photographer"><PhotographerDashboard /></ProtectedRoute>} />
+            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+            <Route path="*" element={<GuestRoute><Home /></GuestRoute>} />
           </Routes>
+        </AuthProvider>
       </Router>
     </>;
 }

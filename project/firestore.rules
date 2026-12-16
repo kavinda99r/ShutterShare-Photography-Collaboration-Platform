@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && request.resource.data.keys().hasAll(['displayName', 'role', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['displayName', 'role', 'createdAt'])
+        && request.resource.data.role in ['client', 'photographer']
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.createdAt == request.time;
+      // A recent password check permits removing personal details, never changing role.
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.time.toMillis() - request.auth.token.auth_time * 1000 < 300000
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'deleted'])
+        && request.resource.data.keys().hasOnly(['role', 'createdAt', 'deleted'])
+        && request.resource.data.deleted == true;
+      allow list, delete: if false;
+    }
+    // All other app data remains private until ownership rules are implemented.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

@@ -25,3 +25,7 @@ yarn-error.log*
 # Vite
 /dist
 .env
+.env.*
+!.env.example
+*service-account*.json
+*serviceAccount*.json

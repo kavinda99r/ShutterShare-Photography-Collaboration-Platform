@@ -1,38 +1,49 @@
 # ShutterShare
 
-A photography collaboration frontend built with React, Vite, JSX, MUI, and Bootstrap Icons.
+Photography collaboration frontend built with React, Vite, Tailwind CSS and Firebase.
 
-> **Version update and maintenance ongoing.** This project is currently a UI preview. Authentication, uploads, bookings, and other backend actions are disabled.
+## Setup
 
-## Features
+Requires Node.js 22.12+.
 
-- Responsive home page with a photographic hero, About section, and feature cards.
-- Client and photographer dashboard previews.
-- Login and signup interface previews.
-- Shared styles with customizable colors, typography, and spacing.
+1. In your Firebase project, enable **Authentication → Sign-in method → Email/Password**. Add localhost and your production host to Authorized domains. Enable email enumeration protection and configure a password policy requiring 12 characters, uppercase, lowercase, a number and a symbol. Password policy must be enforced in Firebase because browser validation can be bypassed.
+2. Create a **Cloud Firestore** database in production mode. In **Firestore → Rules**, paste the contents of `project/firestore.rules` and click **Publish**. These rules allow only the owner to create/read their profile and restrict role values to client/photographer. Roles cannot change. After a recent password check, the owner can remove their name and mark the profile for deletion. All other document access is denied. Publish the updated rules before using account deletion. Do not enable test-mode public access.
+3. Copy `project/.env.example` to `project/.env` if needed. Fill only `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, and `VITE_FIREBASE_PROJECT_ID` from Firebase Project settings → Your apps → web app config. These are public project identifiers. No service account, Admin SDK, GOOGLE_APPLICATION_CREDENTIALS, Google Cloud CLI login, or Node API is required.
+4. In `project/`, run `npm ci` then `npm run dev`. Open `http://localhost:5173`.
+5. Create an account with a client or photographer role, and open the corresponding dashboard immediately. Email verification is not required. Log in later with the same email and password. You will be redirected to your role's dashboard. Existing accounts from the previous Admin implementation need an owner-created `users/{uid}` Firestore profile with a valid role and displayName; roles are no longer read from custom claims.
 
-## Installation
+To publish rules with an already-configured Firebase CLI instead, run `firebase deploy --only firestore:rules --project YOUR_PROJECT_ID` from `project/`. This interactive deployment does not require a service account JSON.
 
-Requires Node.js 20.19+ or 22.12+ and npm.
+## Authentication and security
 
-```sh
-git clone https://github.com/kavinda99r/ShutterShare-Photography-Collaboration-Platform.git
-cd ShutterShare-Photography-Collaboration-Platform/project
-npm ci
-npm run dev
-```
+Firebase Authentication handles email/password signup, password validation and token refresh. Firestore stores only displayName, role and a server creation timestamp, never passwords. Both roles are public signup categories, not administrator privileges or proof of photographer vetting.
 
-Open the local URL printed by Vite. No backend or environment configuration is required.
+The browser uses Firebase local persistence: login survives page reloads, closing tabs and browser restarts until the user logs out, clears site storage, or Firebase invalidates the session. Login and logout synchronize across tabs on the same origin; logout does not revoke sessions on other devices. Firebase manages token refresh without storing passwords. This implementation uses Firebase browser tokens rather than HttpOnly server cookies. Deploy on HTTPS and protect against XSS; never render untrusted HTML. See [Firebase persistence guidance](https://firebase.google.com/docs/auth/web/auth-state-persistence). Users with a previous tab-only session should log in once after this update to establish persistent login.
+
+Dashboard route guards wait for authentication and load the role from Firestore on the server, rather than trusting local role storage. Missing profiles or failed reads deny dashboard access. Firestore Security Rules enforce profile ownership and prevent users from changing their roles even through direct SDK calls. See [Firebase field access rules](https://firebase.google.com/docs/firestore/security/rules-fields). Publishing those rules is required; frontend redirects alone cannot protect data. Rules are included locally but are not automatically deployed by Vite.
+
+Both dashboards currently show Coming soon. The header profile icon opens `/profile` with the current user's details, password change, logout and account deletion. Returning to another browser tab does not trigger a profile fetch or a loading screen. Firebase auth-state events handle sign-in and sign-out. Uploads, bookings and profile editing remain under development. All other Firestore access stays denied until each feature has ownership and role rules. Firebase Storage needs separate rules when uploads are implemented. Never rely on hiding UI controls to protect future data operations.
 
 ## Commands
 
 Run inside `project/`:
 
-- `npm run dev` — Start development server.
-- `npm run build` — Build for production.
-- `npm run preview` — Preview the production build.
-- `npm test` — Run UI tests.
+- `npm run dev` — Local frontend.
+- `npm run build` — Production build.
+- `npm run preview` — Preview production build.
+- `npm test` — Authentication UI and profile tests with mocked Firebase.
+
+Deploy `dist/` to an HTTPS static host with SPA fallback to index.html. No API proxy is needed. Tests do not connect to a live Firebase project or evaluate deployed Firestore rules. Validate both roles, signup without email verification, password reset, reload, wrong-role URLs, logout and profile permission denial against your configured project before release.
 
 Account-page photograph: [Vladimir Wang on Unsplash](https://unsplash.com/photos/silhouette-of-a-person-photographing-a-vast-mountainous-landscape-J6lLHzZm-_8).
-
 Hero photograph: [Vignesh chandran on Unsplash](https://unsplash.com/photos/a-camera-in-the-dark-with-a-black-background-0lvKUNlJteE).
+
+Password fields have independent show/hide controls. Use Forgot password? on the login page to request a Firebase password reset email. The Firebase-hosted reset page handles the new password and validates the action code; no verification email is sent during signup. See [Firebase password reset guidance](https://firebase.google.com/docs/auth/web/manage-users#send_a_password_reset_email).
+
+## Profile security and account deletion
+
+Password changes reauthenticate with the current password before updating it. Account deletion requires the current password and typing DELETE. The Firestore rules require sign-in within the last five minutes and permit removing displayName and setting a deletion marker only; roles and creation times cannot change.
+
+Deletion removes the profile name, then deletes the Firebase Authentication account including its email/password credentials. A minimal Firestore record containing UID, immutable role, creation time and deletion marker is retained to prevent role reassignment if Auth deletion fails. These two services cannot be deleted atomically from the browser. If Auth deletion fails, the app asks the user to retry. A later login or reload routes pending deletions to the profile page to finish. Other application data is not currently stored; extend deletion when adding new data features.
+
+All components use Tailwind utilities, with Plus Jakarta Sans headings and Inter body text. MUI and Emotion have been removed. See [Tailwind Vite setup](https://tailwindcss.com/docs/installation/using-vite) and [Firebase account management](https://firebase.google.com/docs/auth/web/manage-users).

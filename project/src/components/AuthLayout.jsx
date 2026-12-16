@@ -1,37 +1,35 @@
 import { Link } from 'react-router-dom';
 import logo from '../Assets/Logo2.png';
+import photograph from '../Assets/hero-photographer.jpg';
 
 export default function AuthLayout({ title, description, children, signup = false }) {
   return (
-    <div className="account-page">
-      <a href="#account-main" className="account-skip-link">Skip to form</a>
-      <header className="account-header">
-        <Link to="/" className="home-brand" aria-label="ShutterShare home"><img src={logo} alt="" width="54" height="54" /><span>ShutterShare</span></Link>
-        <Link to="/" className="account-home-link"><i className="bi bi-house" aria-hidden="true" /> Back to home</Link>
+    <div className="flex min-h-screen flex-col bg-slate-50">
+      <a href="#account-main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-white focus:p-3">Skip to form</a>
+      <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-5 px-5 py-5 sm:px-10">
+        <Link to="/" className="inline-flex items-center gap-2 text-xl font-semibold tracking-tight text-slate-900 no-underline" aria-label="ShutterShare home"><img src={logo} alt="" width="54" height="54" /><span>ShutterShare</span></Link>
+        <Link to="/" className="text-xs font-medium text-slate-600 hover:text-blue-600"><i className="bi bi-house" aria-hidden="true" /> Back to home</Link>
       </header>
-      <main className="account-main" id="account-main">
-        <div className="account-shell">
-          <aside className="account-story" aria-label="Photography and collaboration">
-            <div className="account-story-top"><span className="account-story-dot" /> A shared perspective</div>
-            <div className="account-story-copy"><span className="account-eyebrow">Your creative journey</span><h2>{signup ? <>A new perspective.<br />A shared beginning.</> : <>Great work starts<br />with a connection.</>}</h2><p>A space for the people, ideas, and moments behind every photograph.</p></div>
-            <div className="account-story-bottom"><i className="bi bi-camera" aria-hidden="true" /><span>Photography. Collaboration. Perspective.</span></div>
+      <main className="flex flex-1 items-center justify-center px-5 py-8" id="account-main">
+        <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:grid-cols-[.85fr_1.15fr]">
+          <aside className="relative isolate hidden flex-col justify-between gap-16 overflow-hidden bg-slate-900 p-10 text-white md:flex" aria-label="Photography and collaboration">
+            <img src={photograph} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-25" />
+            <div className="flex items-center gap-2 text-xs"><span className="size-1.5 rounded-full bg-blue-400" /> A shared perspective</div>
+            <div className="[&_h2]:mt-4 [&_h2]:text-4xl [&_h2]:leading-tight [&_h2]:tracking-tight [&_p]:mt-6 [&_p]:text-sm [&_p]:leading-7 [&_p]:text-slate-200"><span className="text-[10px] font-semibold uppercase leading-7 tracking-[.16em] text-blue-600">Your creative journey</span><h2>{signup ? <>A new perspective.<br />A shared beginning.</> : <>Great work starts<br />with a connection.</>}</h2><p>A space for the people, ideas, and moments behind every photograph.</p></div>
+            <div className="flex items-center gap-3 border-t border-white/20 pt-6 text-xs text-slate-200"><i className="bi bi-camera" aria-hidden="true" /><span>Photography. Collaboration. Perspective.</span></div>
           </aside>
-          <section className="account-form-panel" aria-labelledby="account-title">
-            <div className="account-form-content">
-              <span className="account-eyebrow">{signup ? 'Join ShutterShare' : 'Your workspace awaits'}</span>
+          <section className="px-6 py-10 sm:px-12" aria-labelledby="account-title">
+            <div className="mx-auto max-w-md [&>h1]:my-3 [&>h1]:text-3xl [&>h1]:font-semibold [&>h1]:tracking-tight">
+              <span className="text-[10px] font-semibold uppercase leading-7 tracking-[.16em] text-blue-600">{signup ? 'Join ShutterShare' : 'Your workspace awaits'}</span>
               <h1 id="account-title">{title}</h1>
-              <p className="account-description">{description}</p>
+              <p className="mb-7 text-sm leading-7 text-slate-500">{description}</p>
               {children}
-              <p className="account-switch">{signup ? 'Already have an account?' : 'New to ShutterShare?'} <Link to={signup ? '/login' : '/signup'}>{signup ? 'Log in' : 'Create an account'}</Link></p>
-              <div className="account-preview" role="note">
-                <i className="bi bi-info-circle" aria-hidden="true" />
-                <div><strong>Currently in preview</strong><p>Account access is unavailable during maintenance. You can still explore the dashboards.</p><div className="account-preview-links"><Link to="/client-dashboard">Preview client dashboard</Link><Link to="/photographer-dashboard">Preview photographer dashboard</Link></div></div>
-              </div>
+              <p className="mt-6 text-center text-sm text-slate-500 [&_a]:ml-1 [&_a]:font-semibold [&_a]:text-blue-600">{signup ? 'Already have an account?' : 'New to ShutterShare?'} <Link to={signup ? '/login' : '/signup'}>{signup ? 'Log in' : 'Create an account'}</Link></p>
             </div>
           </section>
         </div>
       </main>
-      <footer className="account-footer">&copy; {new Date().getFullYear()} ShutterShare. All rights reserved.</footer>
+      <footer className="px-5 py-6 text-center text-xs text-slate-500">&copy; {new Date().getFullYear()} ShutterShare. All rights reserved.</footer>
     </div>
   );
 }
