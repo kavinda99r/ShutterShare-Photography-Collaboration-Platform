@@ -6,10 +6,13 @@ import AuthField from '../components/AuthField';
 import WorkspaceHeader from '../components/WorkspaceHeader';
 import LogoutButton from '../components/LogoutButton';
 import Footer from '../components/Footer';
+import PhotographerProfileEditor from '../components/PhotographerProfileEditor';
 
 const primary = 'rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50';
 export default function Profile() {
   const { user, endSession } = useAuth();
+  const photographer = user.role === 'photographer' && !user.deletionPending;
+  const [section, setSection] = useState(photographer ? 'photography' : 'account');
   const [busy, setBusy] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [notice, setNotice] = useState('');
@@ -43,7 +46,14 @@ export default function Profile() {
       <Link className="text-sm font-medium text-blue-600 hover:underline" to={dashboardPath(user.role)}>← Back to dashboard</Link>
       <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Your profile</h1>
       <p className="mt-1 text-sm leading-6 text-slate-500">Manage your account and security.</p>
+      {photographer && <>
+        <nav aria-label="Profile sections" className="mt-5 inline-flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1">
+          {[['photography', 'Photography profile'], ['account', 'Account & security']].map(([value, label]) => <button key={value} type="button" aria-pressed={section === value} aria-controls={`${value}-panel`} onClick={() => setSection(value)} className={`rounded-lg px-4 py-2.5 text-sm font-medium transition ${section === value ? 'bg-blue-600 text-white' : 'text-slate-500 hover:bg-slate-50'}`}>{label}</button>)}
+        </nav>
+        <div id="photography-panel" hidden={section !== 'photography'}><PhotographerProfileEditor /></div>
+      </>}
       {user.deletionPending && <p role="status" className="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Your profile details were removed, but account deletion did not finish. Complete deletion below.</p>}
+      <div id="account-panel" hidden={photographer && section !== 'account'}>
       <div className={`mt-6 grid items-start gap-5 md:grid-cols-2 ${user.deletionPending ? '' : 'xl:grid-cols-[.85fr_1.15fr_1fr]'}`}>
       <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5" aria-labelledby="details-title">
         <h2 id="details-title" className="text-lg font-semibold">Account details</h2>
@@ -85,6 +95,7 @@ export default function Profile() {
             </fieldset>
           </form>}
       </section>
+      </div>
       </div>
       </div>
     </main><Footer />

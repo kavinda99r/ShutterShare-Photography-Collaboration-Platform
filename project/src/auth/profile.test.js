@@ -1,8 +1,8 @@
 import { vi } from 'vitest';
 import { createProfile, loadProfile } from './profile';
 vi.mock('./firebase', () => ({ getDatabase: () => 'database' }));
-vi.mock('firebase/firestore', () => ({ doc: vi.fn((...parts) => parts), getDocFromServer: vi.fn(), setDoc: vi.fn(), serverTimestamp: () => 'server-time' }));
-import { getDocFromServer, setDoc } from 'firebase/firestore';
+vi.mock('firebase/firestore', () => ({ doc: vi.fn((...parts) => parts), getDocFromServer: vi.fn(), setDoc: vi.fn(), updateDoc: vi.fn(), serverTimestamp: () => 'server-time' }));
+import { getDocFromServer, setDoc, updateDoc } from 'firebase/firestore';
 beforeEach(() => vi.clearAllMocks());
 test('loads role from the server profile instead of caller-supplied account fields', async () => {
   getDocFromServer.mockResolvedValue({ exists: () => true, data: () => ({ role: 'client', displayName: 'User' }) });
@@ -23,3 +23,17 @@ test('rejects arbitrary roles before writing', async () => {
   expect(setDoc).not.toHaveBeenCalled();
 });
 
+test('new photographer profiles include the account email', async () => {
+  await createProfile({ uid: 'p1', email: 'photo@example.com' }, 'Photographer', 'photographer');
+  expect(setDoc).toHaveBeenCalledWith(['database', 'users', 'p1'], { displayName: 'Photographer', email: 'photo@example.com', role: 'photographer', createdAt: 'server-time' });
+});
+test('existing photographers backfill their own email at login', async () => {
+  getDocFromServer.mockResolvedValue({ exists: () => true, data: () => ({ role: 'photographer', displayName: 'Photographer' }) });
+  await loadProfile({ uid: 'p1', email: 'photo@example.com' });
+  expect(updateDoc).toHaveBeenCalledWith(['database', 'users', 'p1'], { email: 'photo@example.com' });
+});
+test('deleted photographers do not republish their email', async () => {
+  getDocFromServer.mockResolvedValue({ exists: () => true, data: () => ({ role: 'photographer', deleted: true }) });
+  await loadProfile({ uid: 'p1', email: 'photo@example.com' });
+  expect(updateDoc).not.toHaveBeenCalled();
+});

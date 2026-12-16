@@ -4,6 +4,7 @@ import App from './App.jsx';
 const state = vi.hoisted(() => ({ auth: { currentUser: null }, listener: null }));
 vi.mock('./auth/firebase', () => ({ getClientAuth: () => state.auth }));
 vi.mock('./auth/profile', () => ({ loadProfile: vi.fn(), createProfile: vi.fn() }));
+vi.mock('./auth/photographers', () => ({ watchPhotographers: vi.fn(callback => { queueMicrotask(() => callback([])); return () => {}; }), watchPhotographer: vi.fn((_id, callback) => { queueMicrotask(() => callback(null)); return () => {}; }) }));
 vi.mock('firebase/auth', () => ({
   onAuthStateChanged: vi.fn((_auth, listener) => { state.listener = listener; queueMicrotask(() => listener(state.auth.currentUser)); return () => {}; }),
   reload: vi.fn().mockResolvedValue(undefined),
@@ -159,7 +160,7 @@ test.each(['client', 'photographer'])('signed-in %s cannot return to guest pages
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     await waitFor(() => expect(window.location.pathname).toBe(`/${role}-dashboard`));
-    expect(screen.getByRole('heading', { name: 'Coming soon' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: role === 'client' ? 'Photographers' : 'Coming soon' })).toBeVisible();
   }
 });
 
@@ -177,12 +178,12 @@ test('logout failure keeps the user on their profile', async () => {
 test('dashboard keeps its state when returning from another tab', async () => {
   state.auth.currentUser = account;
   window.history.replaceState({}, '', '/client-dashboard'); render(<App />);
-  expect(await screen.findByRole('heading', { name: 'Coming soon' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Photographers' })).toBeVisible();
   const calls = loadProfile.mock.calls.length;
   fireEvent(window, new Event('focus'));
   fireEvent(document, new Event('visibilitychange'));
   expect(loadProfile).toHaveBeenCalledTimes(calls);
-  expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  expect(screen.queryByText('Checking your session…')).not.toBeInTheDocument();
 });
 test('profile shows the actual account details from the dashboard icon', async () => {
   state.auth.currentUser = account;
@@ -241,4 +242,31 @@ test('failed password changes keep the form available with an error', async () =
   fireEvent.submit(screen.getByRole('button', { name: 'Change password' }).closest('form'));
   expect(await screen.findByRole('alert')).toHaveTextContent('current password is incorrect');
   expect(screen.getByRole('button', { name: 'Change password' })).toBeEnabled();
+});
+
+test('photographer edits listing details from profile, not dashboard', async () => {
+  state.auth.currentUser = account;
+  loadProfile.mockResolvedValue({ ...account, displayName: 'User', role: 'photographer' });
+  window.history.replaceState({}, '', '/photographer-dashboard'); render(<App />);
+  expect(await screen.findByRole('heading', { name: 'Coming soon' })).toBeVisible();
+  expect(screen.queryByLabelText('Phone number')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('link', { name: 'Your profile' }));
+  expect(await screen.findByLabelText('Phone number')).toBeVisible();
+  expect(screen.getByLabelText('Brief introduction')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Account & security' }));
+  expect(screen.getByLabelText('Current password')).toBeVisible();
+  expect(screen.getByLabelText('Phone number')).not.toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Photography profile' }));
+  expect(screen.getByLabelText('Phone number')).toBeVisible();
+});
+test('photographer detail URLs require login and enforce the client role', async () => {
+  window.history.replaceState({}, '', '/photographers/p1');
+  const view = render(<App />);
+  expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeVisible();
+  view.unmount();
+  state.auth.currentUser = account;
+  loadProfile.mockResolvedValue({ ...account, displayName: 'User', role: 'photographer' });
+  window.history.replaceState({}, '', '/photographers/p1'); render(<App />);
+  expect(await screen.findByRole('heading', { name: 'Coming soon' })).toBeVisible();
+  expect(window.location.pathname).toBe('/photographer-dashboard');
 });

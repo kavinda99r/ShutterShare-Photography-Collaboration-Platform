@@ -16,7 +16,10 @@ export async function changePassword(currentPassword, newPassword) {
 export async function deleteAccount(password) {
   const account = await reauthenticate(password);
   // Keep an immutable role tombstone so a failed Auth deletion cannot allow role reassignment.
-  await updateDoc(doc(getDatabase(), 'users', account.uid), { displayName: deleteField(), deleted: true });
+  await updateDoc(doc(getDatabase(), 'users', account.uid), {
+    displayName: deleteField(), email: deleteField(), phone: deleteField(), eventTypes: deleteField(),
+    briefDescription: deleteField(), detailedDescription: deleteField(), isAvailable: deleteField(), deleted: true,
+  });
   try { await deleteUser(account); }
   catch { throw new Error('Profile details were removed, but account deletion did not finish. Retry deleting your account.'); }
 }

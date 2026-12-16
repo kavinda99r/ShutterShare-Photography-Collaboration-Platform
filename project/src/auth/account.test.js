@@ -29,7 +29,7 @@ test('weak new passwords are rejected', async () => {
 });
 test('deletion removes profile details before authentication, retaining immutable role', async () => {
   await deleteAccount('CurrentPassword123!');
-  expect(updateDoc).toHaveBeenCalledWith(['db', 'users', 'u1'], { displayName: 'deleted-field', deleted: true });
+  expect(updateDoc).toHaveBeenCalledWith(['db', 'users', 'u1'], { displayName: 'deleted-field', email: 'deleted-field', phone: 'deleted-field', eventTypes: 'deleted-field', briefDescription: 'deleted-field', detailedDescription: 'deleted-field', isAvailable: 'deleted-field', deleted: true });
   expect(deleteUser).toHaveBeenCalledWith(expect.objectContaining({ uid: 'u1' }));
   expect(updateDoc.mock.invocationCallOrder[0]).toBeLessThan(deleteUser.mock.invocationCallOrder[0]);
 });

@@ -6,11 +6,11 @@ export default function AuthLayout({ title, description, children, signup = fals
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
       <a href="#account-main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-white focus:p-3">Skip to form</a>
-      <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-5 px-5 py-5 sm:px-10">
+      <header className="mx-auto flex w-full max-w-[68rem] items-center justify-between gap-5 px-5 py-5 sm:px-8">
         <Link to="/" className="inline-flex items-center gap-2 text-xl font-semibold tracking-tight text-slate-900 no-underline" aria-label="ShutterShare home"><img src={logo} alt="" width="54" height="54" /><span>ShutterShare</span></Link>
         <Link to="/" className="text-xs font-medium text-slate-600 hover:text-blue-600"><i className="bi bi-house" aria-hidden="true" /> Back to home</Link>
       </header>
-      <main className="flex flex-1 items-center justify-center px-5 py-8" id="account-main">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-5 py-8 sm:px-8" id="account-main">
         <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:grid-cols-[.85fr_1.15fr]">
           <aside className="relative isolate hidden flex-col justify-between gap-16 overflow-hidden bg-slate-900 p-10 text-white md:flex" aria-label="Photography and collaboration">
             <img src={photograph} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-25" />

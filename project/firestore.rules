@@ -1,13 +1,39 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function validTag(tags, index) {
+      return tags.size() <= index || (tags[index] is string && tags[index].size() > 0 && tags[index].size() <= 30);
+    }
+    function validPhotographerDetails(data) {
+      let tags = data.get('eventTypes', []);
+      let phone = data.get('phone', '');
+      let brief = data.get('briefDescription', '');
+      let details = data.get('detailedDescription', '');
+      return phone is string && (phone == '' || phone.matches('[+0-9() .-]{7,25}'))
+        && brief is string && brief.size() <= 180
+        && details is string && details.size() <= 6000
+        && data.get('isAvailable', false) is bool
+        && tags is list && tags.size() <= 10 && tags.toSet().size() == tags.size()
+        && validTag(tags, 0) && validTag(tags, 1) && validTag(tags, 2) && validTag(tags, 3) && validTag(tags, 4)
+        && validTag(tags, 5) && validTag(tags, 6) && validTag(tags, 7) && validTag(tags, 8) && validTag(tags, 9);
+    }
+    function activeClient() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'client'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('deleted', false) == false;
+    }
     match /users/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
+      // Directory queries must include where('role', '==', 'photographer').
+      allow get, list: if activeClient() && resource.data.role == 'photographer';
       allow create: if request.auth != null
         && request.auth.uid == uid
         && request.auth.token.firebase.sign_in_provider == 'password'
         && request.resource.data.keys().hasAll(['displayName', 'role', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['displayName', 'role', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['displayName', 'role', 'email', 'createdAt', 'phone', 'eventTypes', 'briefDescription', 'detailedDescription', 'isAvailable'])
+        && validPhotographerDetails(request.resource.data)
+        && (!('email' in request.resource.data) || request.resource.data.email == request.auth.token.email)
+        && (request.resource.data.role != 'photographer' || request.resource.data.email == request.auth.token.email)
         && request.resource.data.role in ['client', 'photographer']
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() >= 2
@@ -16,9 +42,16 @@ service cloud.firestore {
       // A recent password check permits removing personal details, never changing role.
       allow update: if request.auth != null && request.auth.uid == uid
         && request.time.toMillis() - request.auth.token.auth_time * 1000 < 300000
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'deleted'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'email', 'phone', 'eventTypes', 'briefDescription', 'detailedDescription', 'isAvailable', 'deleted'])
         && request.resource.data.keys().hasOnly(['role', 'createdAt', 'deleted'])
         && request.resource.data.deleted == true;
+      // Only photographers can edit their own listing. Roles and account names stay immutable.
+      allow update: if request.auth != null && request.auth.uid == uid
+        && resource.data.role == 'photographer'
+        && resource.data.get('deleted', false) == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'phone', 'eventTypes', 'briefDescription', 'detailedDescription', 'isAvailable'])
+        && (!('email' in request.resource.data) || request.resource.data.email == request.auth.token.email)
+        && validPhotographerDetails(request.resource.data);
       allow list, delete: if false;
     }
     // All other app data remains private until ownership rules are implemented.
