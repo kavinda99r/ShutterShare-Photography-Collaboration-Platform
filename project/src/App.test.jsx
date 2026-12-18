@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { vi } from 'vitest';
 import App from './App.jsx';
 const state = vi.hoisted(() => ({ auth: { currentUser: null }, listener: null }));
+vi.mock('./auth/contacts', () => ({ watchRequests: vi.fn((_user, callback) => { queueMicrotask(() => callback([])); return () => {}; }), watchNotificationRead: vi.fn((_uid, callback) => { queueMicrotask(() => callback(null)); return () => {}; }), requestNotifications: () => [], millis: () => 0, redactContactRequests: vi.fn() }));
 vi.mock('./auth/firebase', () => ({ getClientAuth: () => state.auth }));
 vi.mock('./auth/profile', () => ({ loadProfile: vi.fn(), createProfile: vi.fn() }));
 vi.mock('./auth/photographers', () => ({ watchPhotographers: vi.fn(callback => { queueMicrotask(() => callback([])); return () => {}; }), watchPhotographer: vi.fn((_id, callback) => { queueMicrotask(() => callback(null)); return () => {}; }) }));
@@ -161,7 +162,7 @@ test.each(['client', 'photographer'])('signed-in %s cannot return to guest pages
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     await waitFor(() => expect(window.location.pathname).toBe(`/${role}-dashboard`));
-    expect(screen.getByRole('heading', { name: role === 'client' ? 'Photographers' : 'Coming soon' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: role === 'client' ? 'Photographers' : 'Photographer dashboard' })).toBeVisible();
   }
 });
 
@@ -255,7 +256,7 @@ test('photographer edits listing details from profile, not dashboard', async () 
   state.auth.currentUser = account;
   loadProfile.mockResolvedValue({ ...account, displayName: 'User', role: 'photographer' });
   window.history.replaceState({}, '', '/photographer-dashboard'); render(<App />);
-  expect(await screen.findByRole('heading', { name: 'Coming soon' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Photographer dashboard' })).toBeVisible();
   expect(screen.queryByLabelText('Phone number')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('link', { name: 'Your profile' }));
   expect(await screen.findByLabelText('Phone number')).toBeVisible();
@@ -276,7 +277,7 @@ test('photographer detail URLs require login and enforce the client role', async
   state.auth.currentUser = account;
   loadProfile.mockResolvedValue({ ...account, displayName: 'User', role: 'photographer' });
   window.history.replaceState({}, '', '/photographers/p1'); render(<App />);
-  expect(await screen.findByRole('heading', { name: 'Coming soon' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Photographer dashboard' })).toBeVisible();
   expect(window.location.pathname).toBe('/photographer-dashboard');
 });
 

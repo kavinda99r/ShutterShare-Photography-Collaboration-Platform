@@ -1,6 +1,7 @@
 import { EmailAuthProvider, reauthenticateWithCredential, updatePassword, deleteUser } from 'firebase/auth';
 import { doc, updateDoc, deleteField } from 'firebase/firestore';
 import { getClientAuth, getDatabase } from './firebase';
+import { redactContactRequests } from './contacts';
 
 async function reauthenticate(password) {
   const account = getClientAuth().currentUser;
@@ -20,7 +21,7 @@ export async function deleteAccount(password) {
     displayName: deleteField(), email: deleteField(), phone: deleteField(), eventTypes: deleteField(),
     briefDescription: deleteField(), detailedDescription: deleteField(), isAvailable: deleteField(), deleted: true,
   });
-  try { await deleteUser(account); }
+  try { await redactContactRequests(account.uid); await deleteUser(account); }
   catch { throw new Error('Profile details were removed, but account deletion did not finish. Retry deleting your account.'); }
 }
 export function accountError(error) {

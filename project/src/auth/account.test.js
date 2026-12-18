@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import { changePassword, deleteAccount } from './account';
+vi.mock('./contacts', () => ({ redactContactRequests: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('./firebase', () => ({ getClientAuth: () => ({ currentUser: { uid: 'u1', email: 'user@example.com' } }), getDatabase: () => 'db' }));
 vi.mock('firebase/auth', () => ({ EmailAuthProvider: { credential: vi.fn((email, password) => ({ email, password })) }, reauthenticateWithCredential: vi.fn(), updatePassword: vi.fn(), deleteUser: vi.fn() }));
 vi.mock('firebase/firestore', () => ({ doc: (...parts) => parts, updateDoc: vi.fn(), deleteField: () => 'deleted-field' }));

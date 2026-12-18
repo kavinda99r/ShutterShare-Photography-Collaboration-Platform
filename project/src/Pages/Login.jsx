@@ -29,9 +29,9 @@ export default function Login() {
   }
   if (user) return <Navigate to={dashboardPath(user.role)} replace />;
   return <AuthLayout title="Welcome back." description="A fresh perspective on your creative workspace.">
-    <form className="" onSubmit={submit} aria-busy={busy}>
-      <AuthField id="email" label="Email Address" icon="bi-envelope" type="email" placeholder="you@example.com" autoComplete="email" maxLength={254} disabled={busy} />
-      <AuthField id="password" label="Password" icon="bi-lock" type="password" placeholder="Enter your password" autoComplete="current-password" maxLength={128} disabled={busy} />
+    <form onSubmit={submit} aria-busy={busy}>
+      <AuthField id="email" label="Email Address" icon="mail" type="email" placeholder="you@example.com" autoComplete="email" maxLength={254} disabled={busy} />
+      <AuthField id="password" label="Password" icon="lock" type="password" placeholder="Enter your password" autoComplete="current-password" maxLength={128} disabled={busy} />
       {(error || sessionError) && <p className="my-4 text-sm leading-7 text-red-700" role="alert">{error || sessionError}</p>}
       <Link className="my-4 block w-fit text-sm text-blue-600 hover:underline" to="/forgot-password">Forgot password?</Link>
       <button className="block w-full rounded-[4px] bg-blue-600 min-h-10 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60" type="submit" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>

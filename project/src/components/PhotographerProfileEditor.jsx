@@ -1,3 +1,4 @@
+import Icon from './Icon';
 import { useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { toast } from './Toasts';
@@ -49,7 +50,7 @@ export default function PhotographerProfileEditor() {
               <div>
                 <label htmlFor="event-type" className="text-sm font-medium">Event types</label>
                 <p id="event-type-help" className="mt-1 text-xs leading-6 text-slate-500">Add up to 10 specialties. These tags appear on your client-facing card.</p>
-                <div className="mt-3 flex flex-wrap gap-2" aria-label="Selected event types">{tags.map(tag => <span key={tag} className="inline-flex items-center gap-2 rounded-[4px] border border-blue-100 bg-blue-50 py-1 pl-3 pr-1 text-xs font-medium text-blue-700">{tag}<button type="button" aria-label={`Remove ${tag}`} onClick={() => { setTags(current => current.filter(item => item !== tag)); setTagError(''); }} className="grid size-7 place-items-center rounded-[4px] hover:bg-blue-100">×</button></span>)}</div>
+                <div className="mt-3 flex flex-wrap gap-2" aria-label="Selected event types">{tags.map(tag => <span key={tag} className="inline-flex items-center gap-2 rounded-[4px] border border-blue-100 bg-blue-50 py-1 pl-3 pr-1 text-xs font-medium text-blue-700">{tag}<button type="button" aria-label={`Remove ${tag}`} onClick={() => { setTags(current => current.filter(item => item !== tag)); setTagError(''); }} className="grid size-7 place-items-center rounded-[4px] hover:bg-blue-100"><Icon name="close" size={14} /></button></span>)}</div>
                 <div className="flex gap-2"><input id="event-type" value={tagInput} onChange={event => setTagInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addTag(tagInput); } }} maxLength={30} aria-describedby="event-type-help" placeholder="Add an event type" className={input} /><button type="button" onClick={() => addTag(tagInput)} className="mt-1.5 rounded-[4px] border border-slate-300 min-h-10 px-3 py-2 text-sm font-medium hover:bg-slate-50">Add</button></div>
                 {tagError && <p role="alert" className="mt-2 text-xs text-red-700">{tagError}</p>}
                 <div className="mt-3 flex flex-wrap gap-2" aria-label="Suggested event types">{suggestions.filter(tag => !tags.some(current => current.toLowerCase() === tag.toLowerCase())).map(tag => <button key={tag} type="button" onClick={() => addTag(tag)} className="rounded-[4px] border border-dashed border-slate-300 px-3 py-1.5 text-xs text-slate-500 hover:border-blue-400 hover:text-blue-600">+ {tag}</button>)}</div>

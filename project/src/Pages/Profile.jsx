@@ -42,7 +42,7 @@ export default function Profile() {
     finally { setBusy(''); }
   }
   return <div className="flex min-h-dvh flex-col bg-slate-50 text-slate-900">
-    <WorkspaceHeader />
+    <WorkspaceHeader notifications />
     <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-6 sm:px-8">
       <div className="flex justify-end"><Link className="text-sm font-medium text-blue-600 hover:underline" to={dashboardPath(user.role)}>Back to dashboard</Link></div>
       <h1 className="sr-only">Your profile</h1>
@@ -71,10 +71,10 @@ export default function Profile() {
         <h2 id="password-title" className="mb-5 text-lg font-semibold">Change password</h2>
         <form onSubmit={submitPassword} aria-busy={busy === 'password'}>
           <fieldset disabled={Boolean(busy)}>
-            <AuthField id="current-password" label="Current password" icon="bi-lock" type="password" autoComplete="current-password" />
-            <AuthField id="new-password" label="New password" icon="bi-lock" type="password" autoComplete="new-password" minLength={12} maxLength={128} aria-describedby="new-password-help" />
+            <AuthField id="current-password" label="Current password" icon="lock" type="password" autoComplete="current-password" />
+            <AuthField id="new-password" label="New password" icon="lock" type="password" autoComplete="new-password" minLength={12} maxLength={128} aria-describedby="new-password-help" />
             <p id="new-password-help" className="-mt-1 mb-4 text-xs leading-5 text-slate-500">Use 12–128 characters with uppercase, lowercase, a number and a symbol.</p>
-            <AuthField id="confirm-new-password" label="Confirm new password" icon="bi-lock" type="password" autoComplete="new-password" minLength={12} maxLength={128} />
+            <AuthField id="confirm-new-password" label="Confirm new password" icon="lock" type="password" autoComplete="new-password" minLength={12} maxLength={128} />
             {passwordError && <p className="mb-4 text-sm text-red-700" role="alert">{passwordError}</p>}
             <button className={primary} type="submit">{busy === 'password' ? 'Changing password…' : 'Change password'}</button>
           </fieldset>
@@ -88,8 +88,8 @@ export default function Profile() {
         {!confirming ? <button className="rounded-[4px] border border-red-300 min-h-10 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50" disabled={Boolean(busy)} onClick={() => setConfirming(true)}>Delete account</button> :
           <form onSubmit={submitDeletion} aria-busy={busy === 'delete'}>
             <fieldset disabled={Boolean(busy)}>
-              <AuthField id="delete-password" label="Password to delete account" icon="bi-lock" type="password" autoComplete="current-password" />
-              <AuthField id="confirmation" label="Type DELETE to confirm" icon="bi-exclamation-triangle" autoComplete="off" pattern="DELETE" />
+              <AuthField id="delete-password" label="Password to delete account" icon="lock" type="password" autoComplete="current-password" />
+              <AuthField id="confirmation" label="Type DELETE to confirm" icon="warning" autoComplete="off" pattern="DELETE" />
               {deleteError && <p role="alert" className="mb-4 text-sm text-red-700">{deleteError}</p>}
               <div className="flex flex-wrap gap-3"><button className="rounded-[4px] bg-red-700 min-h-10 px-3 py-2 text-sm font-semibold text-white hover:bg-red-800" type="submit">{busy === 'delete' ? 'Deleting account…' : 'Permanently delete account'}</button><button className="rounded-[4px] border border-slate-300 min-h-10 px-3 py-2 text-sm" type="button" onClick={() => { setConfirming(false); setDeleteError(''); }}>Cancel</button></div>
             </fieldset>

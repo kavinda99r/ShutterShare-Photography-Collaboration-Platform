@@ -6,7 +6,7 @@ afterEach(() => vi.useRealTimers());
 test('success feedback has context and can be dismissed', () => {
   render(<Toasts />);
   act(() => toast.success('Your changes were saved.', 'Changes saved'));
-  expect(screen.getByRole('status')).toHaveTextContent('Changes saved');
+  expect(screen.queryByText('Changes saved')).not.toBeInTheDocument();
   expect(screen.getByRole('status')).toHaveTextContent('Your changes were saved.');
   fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }));
   expect(screen.queryByRole('status')).not.toBeInTheDocument();

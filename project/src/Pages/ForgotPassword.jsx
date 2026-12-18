@@ -24,8 +24,8 @@ export default function ForgotPassword() {
     } finally { setBusy(false); }
   }
   return <AuthLayout title="Reset your password." description="Enter your email and we’ll send a password reset link.">
-    <form className="" onSubmit={submit} aria-busy={busy}>
-      <AuthField id="email" label="Email Address" icon="bi-envelope" type="email" placeholder="you@example.com" autoComplete="email" maxLength={254} disabled={busy} />
+    <form onSubmit={submit} aria-busy={busy}>
+      <AuthField id="email" label="Email Address" icon="mail" type="email" placeholder="you@example.com" autoComplete="email" maxLength={254} disabled={busy} />
       {error && <p className="my-4 text-sm leading-7 text-red-700" role="alert">{error}</p>}
       {sent && <p className="my-4 text-sm leading-7 text-emerald-700" role="status">If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.</p>}
       <button className="block w-full rounded-[4px] bg-blue-600 min-h-10 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</button>

@@ -1,0 +1,21 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { expect, test, vi } from 'vitest';
+import WorkspaceHeader from './WorkspaceHeader';
+import { useContacts } from '../auth/ContactsContext';
+import { requestNotifications, respondToRequest } from '../auth/contacts';
+vi.mock('../auth/ContactsContext', () => ({ useContacts: vi.fn() }));
+vi.mock('../auth/contacts', async importOriginal => ({ ...await importOriginal(), respondToRequest: vi.fn().mockResolvedValue(undefined) }));
+test('notification confirmations remain open for pointer clicks outside the notification DOM', async () => {
+  const user = { uid: 'photo', role: 'photographer' };
+  const request = { id: 'r1', clientId: 'client', photographerId: 'photo', clientName: 'Client', clientEmail: 'client@example.com', status: 'pending', createdAt: 1000 };
+  useContacts.mockReturnValue({ user, requests: [request], notifications: requestNotifications([request], user), unread: 1, loading: false, error: '', readError: '' });
+  render(<MemoryRouter><WorkspaceHeader notifications /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Accept', exact: true }));
+  const confirm = await screen.findByRole('button', { name: 'Confirm accept' });
+  fireEvent.pointerDown(confirm);
+  expect(screen.getByRole('dialog')).toBeVisible();
+  fireEvent.click(confirm);
+  await waitFor(() => expect(respondToRequest).toHaveBeenCalledWith('r1', 'accepted'));
+});

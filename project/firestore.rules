@@ -22,6 +22,112 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'client'
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('deleted', false) == false;
     }
+    function activeAccount(uid, role) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.role == role
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('deleted', false) == false;
+    }
+    function participant(data) {
+      return request.auth != null && (request.auth.uid == data.clientId || request.auth.uid == data.photographerId);
+    }
+    function deletingContact(contactId) {
+      let contact = get(/databases/$(database)/documents/contactRequests/$(contactId)).data;
+      return participant(contact) && contact.status == 'deleting';
+    }
+    match /contactRequests/{requestId} {
+      allow get: if (exists(/databases/$(database)/documents/contactRequests/$(requestId)) && participant(resource.data))
+        || (request.auth != null && !exists(/databases/$(database)/documents/contactRequests/$(requestId)) && activeClient());
+      allow list: if participant(resource.data);
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasAll(['clientId', 'photographerId', 'clientName', 'clientEmail', 'clientPhone', 'photographerName', 'photographerEmail', 'status', 'createdAt', 'respondedAt', 'clientDeleted', 'photographerDeleted'])
+        && request.resource.data.keys().hasOnly(['clientId', 'photographerId', 'clientName', 'clientEmail', 'clientPhone', 'photographerName', 'photographerEmail', 'status', 'createdAt', 'respondedAt', 'clientDeleted', 'photographerDeleted'])
+        && request.resource.data.clientId == request.auth.uid
+        && request.resource.data.photographerId is string
+        && request.resource.data.clientId != request.resource.data.photographerId
+        && requestId == string(request.auth.uid.size()) + ':' + request.auth.uid + ':' + request.resource.data.photographerId
+        && activeAccount(request.auth.uid, 'client')
+        && activeAccount(request.resource.data.photographerId, 'photographer')
+        && request.resource.data.clientName == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.displayName
+        && request.resource.data.clientEmail == request.auth.token.email
+        && request.resource.data.clientPhone == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('phone', '')
+        && request.resource.data.photographerName == get(/databases/$(database)/documents/users/$(request.resource.data.photographerId)).data.displayName
+        && request.resource.data.photographerEmail == get(/databases/$(database)/documents/users/$(request.resource.data.photographerId)).data.get('email', '')
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time && request.resource.data.respondedAt == null
+        && request.resource.data.clientDeleted == false && request.resource.data.photographerDeleted == false;
+      allow update: if request.auth != null && request.auth.uid == resource.data.photographerId
+        && activeAccount(request.auth.uid, 'photographer') && activeAccount(resource.data.clientId, 'client')
+        && resource.data.status == 'pending' && resource.data.clientDeleted == false && resource.data.photographerDeleted == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt'])
+        && request.resource.data.status in ['accepted', 'declined'] && request.resource.data.respondedAt == request.time;
+      // Either participant can lock the connection before permanent child cleanup.
+      allow update: if participant(resource.data) && resource.data.status == 'accepted'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'deletionStartedAt'])
+        && request.resource.data.status == 'deleting' && request.resource.data.deletionStartedAt == request.time;
+      // A recently authenticated owner can redact only their own personal snapshot.
+      allow update: if request.auth != null && request.time.toMillis() - request.auth.token.auth_time * 1000 < 300000
+        && ((request.auth.uid == resource.data.clientId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clientName', 'clientEmail', 'clientPhone', 'clientDeleted'])
+          && request.resource.data.clientName == 'Deleted account' && request.resource.data.clientEmail == ''
+          && request.resource.data.clientPhone == '' && request.resource.data.clientDeleted == true)
+        || (request.auth.uid == resource.data.photographerId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photographerName', 'photographerEmail', 'photographerDeleted'])
+          && request.resource.data.photographerName == 'Deleted account' && request.resource.data.photographerEmail == '' && request.resource.data.photographerDeleted == true));
+      allow delete: if participant(resource.data) && resource.data.status == 'deleting';
+    }
+    match /contactRequests/{contactId}/messages/{messageId} {
+      function canMessage() {
+        let contact = get(/databases/$(database)/documents/contactRequests/$(contactId)).data;
+        return participant(contact) && contact.status == 'accepted'
+          && contact.clientDeleted == false && contact.photographerDeleted == false
+          && activeAccount(contact.clientId, 'client') && activeAccount(contact.photographerId, 'photographer');
+      }
+      allow get, list: if request.auth != null && (canMessage() || deletingContact(contactId));
+      allow create: if request.auth != null && canMessage()
+        && request.resource.data.keys().hasAll(['senderId', 'text', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['senderId', 'text', 'createdAt'])
+        && request.resource.data.senderId == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000
+        && request.resource.data.text.matches('[\\s\\S]*[^\\s][\\s\\S]*')
+        && request.resource.data.createdAt == request.time;
+      allow delete: if request.auth != null && deletingContact(contactId);
+      allow update: if false;
+    }
+    match /contactRequests/{contactId}/messageReads/{uid} {
+      function activeParticipant() {
+        let contact = get(/databases/$(database)/documents/contactRequests/$(contactId)).data;
+        return participant(contact) && contact.status == 'accepted'
+          && !contact.clientDeleted && !contact.photographerDeleted
+          && activeAccount(contact.clientId, 'client') && activeAccount(contact.photographerId, 'photographer');
+      }
+      allow get: if request.auth != null && ((request.auth.uid == uid && activeParticipant()) || deletingContact(contactId));
+      allow create, update: if request.auth != null && request.auth.uid == uid && activeParticipant()
+        && request.resource.data.keys().hasOnly(['lastReadAt'])
+        && request.resource.data.lastReadAt is timestamp && request.resource.data.lastReadAt <= request.time
+        && (!exists(/databases/$(database)/documents/contactRequests/$(contactId)/messageReads/$(uid))
+          || request.resource.data.lastReadAt >= resource.data.lastReadAt);
+      allow list, delete: if request.auth != null && deletingContact(contactId);
+    }
+    match /users/{uid}/notificationDismissals/{notificationId} {
+      allow get, list: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('deleted', false) == false
+        && request.resource.data.keys().hasOnly(['through'])
+        && request.resource.data.through is timestamp && request.resource.data.through <= request.time
+        && (!exists(/databases/$(database)/documents/users/$(uid)/notificationDismissals/$(notificationId))
+          || request.resource.data.through >= resource.data.through);
+      allow delete: if false;
+    }
+    match /users/{uid}/notificationState/contacts {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('deleted', false) == false
+        && request.resource.data.keys().hasOnly(['lastReadAt'])
+        && request.resource.data.lastReadAt is timestamp && request.resource.data.lastReadAt <= request.time
+        && (!exists(/databases/$(database)/documents/users/$(uid)/notificationState/contacts)
+          || request.resource.data.lastReadAt >= resource.data.lastReadAt);
+      allow list, delete: if false;
+    }
     match /users/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
       // Directory queries must include where('role', '==', 'photographer').
