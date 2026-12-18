@@ -3,14 +3,14 @@ import { normalizePhotographerDetails, savePhotographerDetails, saveAvailability
 vi.mock('./firebase', () => ({ getDatabase: () => 'db' }));
 vi.mock('firebase/firestore', () => ({ doc: (...parts) => parts, updateDoc: vi.fn() }));
 import { updateDoc } from 'firebase/firestore';
-const values = { phone: '+94 77 123 4567', eventTypes: ['Weddings'], briefDescription: 'One sentence.', detailedDescription: 'Package details.' };
+const values = { eventTypes: ['Weddings'], briefDescription: 'One sentence.', detailedDescription: 'Package details.' };
 beforeEach(() => vi.clearAllMocks());
 test('saves only allowed photographer fields and trims input', async () => {
-  await savePhotographerDetails('p1', { ...values, phone: '  +94 77 123 4567  ', role: 'admin' });
+  await savePhotographerDetails('p1', { ...values, briefDescription: '  One sentence.  ', role: 'admin' });
   expect(updateDoc).toHaveBeenCalledWith(['db', 'users', 'p1'], values);
 });
 test.each([
-  { phone: 'bad phone' }, { eventTypes: ['Weddings', 'weddings'] },
+  { eventTypes: ['Weddings', 'weddings'] },
   { eventTypes: Array.from({ length: 11 }, (_, index) => `Event ${index}`) },
   { eventTypes: ['a'.repeat(31)] }, { briefDescription: 'a'.repeat(181) },
   { detailedDescription: 'a'.repeat(6001) },
@@ -19,7 +19,7 @@ test.each([
   expect(updateDoc).not.toHaveBeenCalled();
 });
 test('empty optional details are allowed', () => {
-  expect(normalizePhotographerDetails({ phone: '', eventTypes: [], briefDescription: '', detailedDescription: '' })).toEqual({ phone: '', eventTypes: [], briefDescription: '', detailedDescription: '' });
+  expect(normalizePhotographerDetails({ eventTypes: [], briefDescription: '', detailedDescription: '' })).toEqual({ eventTypes: [], briefDescription: '', detailedDescription: '' });
 });
 test('availability requires a boolean', async () => {
   await expect(saveAvailability('p1', 'yes')).rejects.toThrow();

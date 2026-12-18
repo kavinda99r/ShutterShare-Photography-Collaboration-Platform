@@ -7,6 +7,7 @@ import Login from './Pages/Login';
 import ForgotPassword from './Pages/ForgotPassword';
 import Profile from './Pages/Profile';
 import PhotographerDetails from './Pages/PhotographerDetails';
+import Toasts from './components/Toasts';
 import { AuthProvider, GuestRoute, ProtectedRoute } from './auth/AuthContext';
 function App() {
   return <>
@@ -25,6 +26,7 @@ function App() {
           </Routes>
         </AuthProvider>
       </Router>
+      <Toasts />
     </>;
 }
 export default App;

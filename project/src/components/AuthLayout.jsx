@@ -11,10 +11,10 @@ export default function AuthLayout({ title, description, children, signup = fals
         <Link to="/" className="text-xs font-medium text-slate-600 hover:text-blue-600"><i className="bi bi-house" aria-hidden="true" /> Back to home</Link>
       </header>
       <main className="mx-auto flex w-full max-w-7xl flex-1 items-center justify-center px-5 py-8 sm:px-8" id="account-main">
-        <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:grid-cols-[.85fr_1.15fr]">
+        <div className="grid w-full max-w-5xl overflow-hidden rounded-[4px] border border-slate-200 bg-white shadow-sm md:grid-cols-[.85fr_1.15fr]">
           <aside className="relative isolate hidden flex-col justify-between gap-16 overflow-hidden bg-slate-900 p-10 text-white md:flex" aria-label="Photography and collaboration">
             <img src={photograph} alt="" className="absolute inset-0 -z-10 size-full object-cover opacity-25" />
-            <div className="flex items-center gap-2 text-xs"><span className="size-1.5 rounded-full bg-blue-400" /> A shared perspective</div>
+            <div className="flex items-center gap-2 text-xs"><span className="size-1.5 rounded-[4px] bg-blue-400" /> A shared perspective</div>
             <div className="[&_h2]:mt-4 [&_h2]:text-4xl [&_h2]:leading-tight [&_h2]:tracking-tight [&_p]:mt-6 [&_p]:text-sm [&_p]:leading-7 [&_p]:text-slate-200"><span className="text-[10px] font-semibold uppercase leading-7 tracking-[.16em] text-blue-600">Your creative journey</span><h2>{signup ? <>A new perspective.<br />A shared beginning.</> : <>Great work starts<br />with a connection.</>}</h2><p>A space for the people, ideas, and moments behind every photograph.</p></div>
             <div className="flex items-center gap-3 border-t border-white/20 pt-6 text-xs text-slate-200"><i className="bi bi-camera" aria-hidden="true" /><span>Photography. Collaboration. Perspective.</span></div>
           </aside>

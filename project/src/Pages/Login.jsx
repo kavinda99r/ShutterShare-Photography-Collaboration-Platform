@@ -34,7 +34,7 @@ export default function Login() {
       <AuthField id="password" label="Password" icon="bi-lock" type="password" placeholder="Enter your password" autoComplete="current-password" maxLength={128} disabled={busy} />
       {(error || sessionError) && <p className="my-4 text-sm leading-7 text-red-700" role="alert">{error || sessionError}</p>}
       <Link className="my-4 block w-fit text-sm text-blue-600 hover:underline" to="/forgot-password">Forgot password?</Link>
-      <button className="block min-h-12 w-full rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60" type="submit" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
+      <button className="block w-full rounded-[4px] bg-blue-600 min-h-10 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60" type="submit" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
     </form>
   </AuthLayout>;
 }

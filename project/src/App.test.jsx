@@ -101,7 +101,8 @@ test('logout removes dashboard access', async () => {
   state.auth.currentUser = account;
   window.history.replaceState({}, '', '/client-dashboard'); render(<App />);
   fireEvent.click(await screen.findByRole('link', { name: 'Your profile' }));
-  fireEvent.click(await screen.findByRole('button', { name: 'Log out' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Log out' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Confirm logout' }));
   expect(await screen.findByRole('link', { name: /explore the workspace/i })).toBeVisible();
   expect(window.location.pathname).toBe('/');
   expect(signOut).toHaveBeenCalledWith(state.auth);
@@ -169,7 +170,8 @@ test('logout failure keeps the user on their profile', async () => {
   signOut.mockRejectedValueOnce(new Error('Network failure'));
   window.history.replaceState({}, '', '/client-dashboard'); render(<App />);
   fireEvent.click(await screen.findByRole('link', { name: 'Your profile' }));
-  fireEvent.click(await screen.findByRole('button', { name: 'Log out' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Log out' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Confirm logout' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Unable to log out');
   expect(window.location.pathname).toBe('/profile');
 });
@@ -191,12 +193,14 @@ test('profile shows the actual account details from the dashboard icon', async (
   fireEvent.click(await screen.findByRole('link', { name: 'Your profile' }));
   expect(await screen.findByRole('heading', { name: 'Your profile' })).toBeVisible();
   expect(screen.getByText(account.email)).toBeVisible();
-  expect(screen.getByText('Test User')).toBeVisible();
+  expect(screen.getByLabelText('Name')).toHaveValue('Test User');
 });
 test('profile changes password after confirmation matches', async () => {
   state.auth.currentUser = account; changePassword.mockResolvedValue(undefined);
   window.history.replaceState({}, '', '/profile'); render(<App />);
   await screen.findByRole('heading', { name: 'Your profile' });
+  fireEvent.click(screen.getByRole('button', { name: 'Account details' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Password & security' }));
   fireEvent.change(screen.getByLabelText('Current password'), { target: { value: 'OldPassword123!' } });
   fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'NewPassword123!' } });
   fireEvent.change(screen.getByLabelText('Confirm new password'), { target: { value: 'NewPassword123!' } });
@@ -207,7 +211,8 @@ test('profile changes password after confirmation matches', async () => {
 test('account deletion requires an explicit confirmation and returns home', async () => {
   state.auth.currentUser = account; deleteAccount.mockResolvedValue(undefined);
   window.history.replaceState({}, '', '/profile'); render(<App />);
-  fireEvent.click(await screen.findByRole('button', { name: 'Delete account' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Password & security' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Delete account' }));
   fireEvent.change(screen.getByLabelText('Password to delete account'), { target: { value: 'OldPassword123!' } });
   const form = screen.getByRole('button', { name: 'Permanently delete account' }).closest('form');
   fireEvent.submit(form);
@@ -236,6 +241,8 @@ test('failed password changes keep the form available with an error', async () =
   changePassword.mockRejectedValueOnce(new Error('Your current password is incorrect.'));
   window.history.replaceState({}, '', '/profile'); render(<App />);
   await screen.findByRole('heading', { name: 'Your profile' });
+  fireEvent.click(screen.getByRole('button', { name: 'Account details' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Password & security' }));
   fireEvent.change(screen.getByLabelText('Current password'), { target: { value: 'WrongPassword123!' } });
   fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'NewPassword123!' } });
   fireEvent.change(screen.getByLabelText('Confirm new password'), { target: { value: 'NewPassword123!' } });
@@ -252,12 +259,14 @@ test('photographer edits listing details from profile, not dashboard', async () 
   expect(screen.queryByLabelText('Phone number')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('link', { name: 'Your profile' }));
   expect(await screen.findByLabelText('Phone number')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Photography profile' }));
   expect(screen.getByLabelText('Brief introduction')).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: 'Account & security' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Account details' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Password & security' }));
   expect(screen.getByLabelText('Current password')).toBeVisible();
   expect(screen.getByLabelText('Phone number')).not.toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Photography profile' }));
-  expect(screen.getByLabelText('Phone number')).toBeVisible();
+  expect(screen.getByLabelText('Brief introduction')).toBeVisible();
 });
 test('photographer detail URLs require login and enforce the client role', async () => {
   window.history.replaceState({}, '', '/photographers/p1');
@@ -269,4 +278,30 @@ test('photographer detail URLs require login and enforce the client role', async
   window.history.replaceState({}, '', '/photographers/p1'); render(<App />);
   expect(await screen.findByRole('heading', { name: 'Coming soon' })).toBeVisible();
   expect(window.location.pathname).toBe('/photographer-dashboard');
+});
+
+test('profile sidebar rows select one content section and preserve drafts', async () => {
+  state.auth.currentUser = account;
+  window.history.replaceState({}, '', '/profile'); render(<App />);
+  expect(await screen.findByRole('heading', { name: 'Account details' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Account details' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Password & security' }));
+  expect(screen.getByRole('heading', { name: 'Change password' })).toBeVisible();
+  expect(screen.queryByRole('heading', { name: 'Account details' })).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'DraftPassword123!' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Account details' }));
+  expect(screen.getByRole('heading', { name: 'Account details' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Account details' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Password & security' }));
+  expect(screen.getByLabelText('New password')).toHaveValue('DraftPassword123!');
+});
+
+test('photographer sidebar contains only plain account, photography and logout actions', async () => {
+  state.auth.currentUser = account;
+  loadProfile.mockResolvedValue({ ...account, displayName: 'User', role: 'photographer' });
+  window.history.replaceState({}, '', '/profile'); render(<App />);
+  await screen.findByRole('heading', { name: 'Account details' });
+  const sidebar = screen.getByRole('navigation', { name: 'Profile sections' });
+  expect(Array.from(sidebar.querySelectorAll('button')).map(button => button.textContent)).toEqual(['Account details', 'Photography profile', 'Password & security', 'Log out']);
+  expect(sidebar.querySelector('i')).toBeNull();
 });

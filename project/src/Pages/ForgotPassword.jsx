@@ -28,7 +28,7 @@ export default function ForgotPassword() {
       <AuthField id="email" label="Email Address" icon="bi-envelope" type="email" placeholder="you@example.com" autoComplete="email" maxLength={254} disabled={busy} />
       {error && <p className="my-4 text-sm leading-7 text-red-700" role="alert">{error}</p>}
       {sent && <p className="my-4 text-sm leading-7 text-emerald-700" role="status">If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.</p>}
-      <button className="block min-h-12 w-full rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</button>
+      <button className="block w-full rounded-[4px] bg-blue-600 min-h-10 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</button>
       <Link className="my-4 block w-fit text-sm text-blue-600 hover:underline" to="/login">Back to log in</Link>
     </form>
   </AuthLayout>;

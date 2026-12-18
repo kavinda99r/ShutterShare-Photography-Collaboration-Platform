@@ -45,11 +45,18 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'email', 'phone', 'eventTypes', 'briefDescription', 'detailedDescription', 'isAvailable', 'deleted'])
         && request.resource.data.keys().hasOnly(['role', 'createdAt', 'deleted'])
         && request.resource.data.deleted == true;
-      // Only photographers can edit their own listing. Roles and account names stay immutable.
+      // Account owners can edit their name and phone, never role, email or creation time.
+      allow update: if request.auth != null && request.auth.uid == uid
+        && resource.data.get('deleted', false) == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'phone'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2 && request.resource.data.displayName.size() <= 80
+        && validPhotographerDetails(request.resource.data);
+      // Only photographers can edit their own listing. Roles and metadata stay immutable.
       allow update: if request.auth != null && request.auth.uid == uid
         && resource.data.role == 'photographer'
         && resource.data.get('deleted', false) == false
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'phone', 'eventTypes', 'briefDescription', 'detailedDescription', 'isAvailable'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'eventTypes', 'briefDescription', 'detailedDescription', 'isAvailable'])
         && (!('email' in request.resource.data) || request.resource.data.email == request.auth.token.email)
         && validPhotographerDetails(request.resource.data);
       allow list, delete: if false;
