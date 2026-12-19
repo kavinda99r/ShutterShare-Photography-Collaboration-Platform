@@ -15,7 +15,7 @@ export default function ContactsSidebar({ role, selectedId }) {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
   const client = role === 'client';
-  const name = item => client ? item.photographerName : item.clientName;
+  const name = item => client ? item?.photographerName : item?.clientName;
   const contacts = requests.filter(item => visibleContact(item, role)).sort((a, b) => name(a).localeCompare(name(b)));
   async function confirmRemove() {
     if (busy) return;
@@ -39,8 +39,9 @@ export default function ContactsSidebar({ role, selectedId }) {
         </li>;
       })}</ul> : <p className="p-4 text-xs leading-6 text-slate-500">{client ? 'Photographers will appear here after they accept your request.' : 'Clients will appear here after you accept their request.'}</p>}
     </aside>
-    {removing && <ConfirmDialog destructive title="Permanently delete connection?" confirmLabel="Delete connection" busy={busy} error={failure} onConfirm={confirmRemove} onCancel={() => { if (!busy) setRemoving(null); }}>Are you sure you want to permanently delete your connection with {name(removing)}? This removes both of you from each other's contact lists and deletes your shared messages, request history and message read status. This cannot be undone.</ConfirmDialog>}
+    <ConfirmDialog open={Boolean(removing)} destructive title="Permanently delete connection?" confirmLabel="Delete connection" busy={busy} error={failure} onConfirm={confirmRemove} onCancel={() => { if (!busy) setRemoving(null); }}>Are you sure you want to permanently delete your connection with {name(removing)}? This removes both of you from each other's contact lists and deletes your shared messages, request history and message read status. This cannot be undone.</ConfirmDialog>
   </>;
 }
+
 
 

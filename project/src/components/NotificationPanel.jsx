@@ -28,7 +28,7 @@ export default function NotificationPanel({ onNavigate }) {
   async function respond() {
     if (busy) return;
     setBusy(true); setDecisionError('');
-    try { await respondToRequest(confirmation.request.id, confirmation.decision); toast.success(`You ${confirmation.decision} ${confirmation.request.clientName}’s contact request.`, 'Request updated'); setConfirmation(null); }
+    try { await respondToRequest(confirmation.request.id, confirmation?.decision); toast.success(`You ${confirmation?.decision} ${confirmation?.request.clientName}’s contact request.`, 'Request updated'); setConfirmation(null); }
     catch (failure) { setDecisionError(failure.code === 'permission-denied' ? 'This request is no longer available or your account cannot respond.' : failure.message || 'Unable to respond. Please try again.'); }
     finally { setBusy(false); }
   }
@@ -55,7 +55,8 @@ export default function NotificationPanel({ onNavigate }) {
       </li>)}</ul>}
       {readError && <p className="border-t border-slate-100 p-4 text-xs text-amber-700">{readError}</p>}
     </div>
-    {confirmation && <ConfirmDialog title={confirmation.decision === 'accepted' ? 'Accept contact request?' : 'Decline contact request?'} confirmLabel={confirmation.decision === 'accepted' ? 'Confirm accept' : 'Confirm decline'} busy={busy} error={decisionError} onConfirm={respond} onCancel={() => { if (!busy) setConfirmation(null); }}>{confirmation.decision === 'accepted' ? `Accept ${confirmation.request.clientName}’s request? They will be notified and added to your contacted clients.` : `Decline ${confirmation.request.clientName}’s request? They will be notified of your decision.`}</ConfirmDialog>}
+    <ConfirmDialog open={Boolean(confirmation)} title={confirmation?.decision === 'accepted' ? 'Accept contact request?' : 'Decline contact request?'} confirmLabel={confirmation?.decision === 'accepted' ? 'Confirm accept' : 'Confirm decline'} busy={busy} error={decisionError} onConfirm={respond} onCancel={() => { if (!busy) setConfirmation(null); }}>{confirmation?.decision === 'accepted' ? `Accept ${confirmation?.request.clientName}’s request? They will be notified and added to your contacted clients.` : `Decline ${confirmation?.request.clientName}’s request? They will be notified of your decision.`}</ConfirmDialog>
   </>;
 }
+
 
