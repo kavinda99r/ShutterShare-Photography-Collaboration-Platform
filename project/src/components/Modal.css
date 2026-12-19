@@ -29,12 +29,10 @@
 }
 @keyframes modal-open {
   0% { opacity: 0; transform: translateY(16px) scale(.88); }
-  70% { opacity: 1; transform: translateY(-1px) scale(1.01); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes modal-close {
   0% { opacity: 1; transform: translateY(0) scale(1); }
-  25% { opacity: 1; transform: translateY(-1px) scale(1.008); }
   100% { opacity: 0; transform: translateY(16px) scale(.88); }
 }
 @media (prefers-reduced-motion: reduce) {
